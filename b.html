@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Blue Balloon Pop Game</title>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:linear-gradient(to bottom,#89f7fe,#66a6ff);
+    font-family:Arial, sans-serif;
+    text-align:center;
+}
+
+h1{
+    color:white;
+    margin:10px;
+}
+
+#info{
+    color:white;
+    font-size:20px;
+}
+
+.balloon{
+    position:absolute;
+    border-radius:50%;
+    cursor:pointer;
+    animation: floatUp linear forwards;
+}
+
+@keyframes floatUp{
+    from{ transform:translateY(100vh); }
+    to{ transform:translateY(-120px); }
+}
+
+.pop{
+    animation: popAnim 0.3s forwards;
+}
+
+@keyframes popAnim{
+    0%{ transform:scale(1); opacity:1; }
+    100%{ transform:scale(1.6); opacity:0; }
+}
+
+#gameOver{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    display:none;
+}
+button{
+    padding:8px 15px;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎈 Blue Balloon Pop Game</h1>
+<div id="info">Score: 0 | Time: 30</div>
+
+<div id="gameOver">
+    <h2>Game Over</h2>
+    <p id="finalScore"></p>
+    <button onclick="restartGame()">Restart</button>
+</div>
+
+<script>
+let score = 0;
+let timeLeft = 30;
+let gameInterval;
+let balloonInterval;
+
+function startGame(){
+    score = 0;
+    timeLeft = 30;
+    document.getElementById("gameOver").style.display="none";
+
+    balloonInterval = setInterval(createBalloon,800);
+    gameInterval = setInterval(()=>{
+        timeLeft--;
+        updateInfo();
+        if(timeLeft<=0){
+            endGame();
+        }
+    },1000);
+}
+
+function createBalloon(){
+    let balloon = document.createElement("div");
+    balloon.classList.add("balloon");
+
+    let size = Math.random()*50 + 40;
+    balloon.style.width = size+"px";
+    balloon.style.height = size+"px";
+    balloon.style.left = Math.random()*(window.innerWidth-size)+"px";
+
+    let colors = ["blue","red","green","yellow","purple"];
+    let randomColor = colors[Math.floor(Math.random()*colors.length)];
+    balloon.style.background = randomColor;
+
+    balloon.style.animationDuration = (Math.random()*3+3)+"s";
+
+    balloon.addEventListener("click",function(){
+
+        if(randomColor === "blue"){
+            balloon.classList.add("pop");
+            score += 2;
+        }else{
+            score -= 1;
+        }
+
+        updateInfo();
+        setTimeout(()=>{ balloon.remove(); },300);
+    });
+
+    document.body.appendChild(balloon);
+
+    setTimeout(()=>{
+        if(balloon.parentElement){
+            balloon.remove();
+        }
+    },6000);
+}
+
+function updateInfo(){
+    document.getElementById("info").innerText="Score: "+score+" | Time: "+timeLeft;
+}
+
+function endGame(){
+    clearInterval(gameInterval);
+    clearInterval(balloonInterval);
+    document.querySelectorAll(".balloon").forEach(b=>b.remove());
+    document.getElementById("finalScore").innerText="Your Score: "+score;
+    document.getElementById("gameOver").style.display="block";
+}
+
+function restartGame(){
+    startGame();
+}
+
+startGame();
+</script>
+
+</body>
+</html>
